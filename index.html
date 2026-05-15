@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ravenswood Bluff — Blood on the Clocktower</title>
+<meta name="description" content="A companion suite for Blood on the Clocktower — learn the Trouble Brewing script and run games as Storyteller.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%236b1818' stroke='%23b8923a' stroke-width='3'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-size='50' fill='%23e8dcc0'%3E☽%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0e08;
+    --parchment: #e8dcc0;
+    --parchment-light: #f2e8d0;
+    --parchment-dark: #c9b994;
+    --blood: #6b1818;
+    --blood-bright: #a02020;
+    --gold: #b8923a;
+    --gold-bright: #d4a84a;
+    --shadow: #0a0604;
+    --candle: #f4c060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--shadow);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* atmospheric layers */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(180, 140, 60, 0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(120, 30, 30, 0.10), transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(20, 10, 8, 0.4), rgba(5, 3, 2, 0.9) 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: overlay;
+  }
+
+  /* fog and candles */
+  .fog {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(ellipse 800px 400px at 50% 0%, rgba(232,220,192,0.06), transparent),
+                radial-gradient(ellipse 600px 300px at 50% 100%, rgba(232,220,192,0.04), transparent);
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translateX(-20px); }
+    100% { transform: translateX(20px); }
+  }
+
+  .candle-glow {
+    position: fixed;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,192,96,0.18), transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+    animation: flicker 4s ease-in-out infinite;
+  }
+  .candle-glow.tl { top: -60px; left: -60px; }
+  .candle-glow.tr { top: -60px; right: -60px; animation-delay: -1.5s; }
+  .candle-glow.bl { bottom: -60px; left: -60px; animation-delay: -2.5s; }
+  .candle-glow.br { bottom: -60px; right: -60px; animation-delay: -3.2s; }
+  @keyframes flicker {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    25% { opacity: 1; transform: scale(1.05); }
+    50% { opacity: 0.7; transform: scale(0.98); }
+    75% { opacity: 1; transform: scale(1.03); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  /* The moon */
+  .moon {
+    position: absolute;
+    top: 6%;
+    right: 6%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f2e8d0, #c9b994 60%, #8a7a5a);
+    box-shadow:
+      0 0 50px rgba(232,220,192,0.4),
+      0 0 100px rgba(244,192,96,0.2),
+      inset -12px -12px 30px rgba(0,0,0,0.4);
+    animation: moonGlow 6s ease-in-out infinite alternate;
+    z-index: 5;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 50px rgba(232,220,192,0.4), 0 0 100px rgba(244,192,96,0.2), inset -12px -12px 30px rgba(0,0,0,0.4); }
+    to { box-shadow: 0 0 70px rgba(232,220,192,0.6), 0 0 140px rgba(244,192,96,0.3), inset -12px -12px 30px rgba(0,0,0,0.4); }
+  }
+
+  /* TITLE */
+  .pre-title {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    animation: fadeIn 1.5s ease 0.3s both;
+  }
+
+  .main-title {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 700;
+    color: var(--parchment);
+    text-shadow:
+      0 0 20px rgba(244,192,96,0.3),
+      0 0 40px rgba(160,32,32,0.2),
+      2px 2px 0 var(--shadow);
+    line-height: 1.05;
+    animation: titleAppear 2s ease 0.5s both;
+  }
+  .main-title .accent { color: var(--blood-bright); }
+
+  @keyframes titleAppear {
+    0% { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ornament {
+    width: 220px;
+    height: 50px;
+    opacity: 0.7;
+    margin: 1.2rem 0 0.5rem;
+    animation: fadeIn 1.5s ease 1s both;
+  }
+
+  .sub-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: var(--gold-bright);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    animation: fadeIn 1.5s ease 1.2s both;
+  }
+
+  .tagline {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    max-width: 620px;
+    margin: 1.8rem auto 0.5rem;
+    line-height: 1.7;
+    animation: fadeIn 1.5s ease 1.6s both;
+  }
+
+  /* PORTAL CARDS */
+  .portal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+    gap: 1.5rem;
+    margin-top: 3rem;
+    max-width: 800px;
+    width: 100%;
+    justify-content: center;
+    animation: fadeIn 1.5s ease 2s both;
+  }
+
+  .portal-card {
+    position: relative;
+    padding: 2.5rem 1.8rem 2rem;
+    background:
+      linear-gradient(180deg, rgba(40,28,18,0.7), rgba(15,9,5,0.85)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.6'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+    border: 1px solid var(--gold);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .portal-card::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(184,146,58,0.4);
+    pointer-events: none;
+    transition: all 0.5s;
+  }
+
+  .portal-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(160,32,32,0.2), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+
+  .portal-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold-bright);
+    box-shadow:
+      0 15px 50px rgba(0,0,0,0.6),
+      0 0 40px rgba(184,146,58,0.25),
+      0 0 80px rgba(160,32,32,0.15);
+  }
+  .portal-card:hover::before {
+    inset: 12px;
+    border-color: var(--gold-bright);
+  }
+  .portal-card:hover::after { opacity: 1; }
+
+  .portal-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(244,192,96,0.5);
+    margin-bottom: 1rem;
+    display: block;
+    line-height: 1;
+    transition: transform 0.5s;
+  }
+  .portal-card:hover .portal-icon {
+    transform: scale(1.1);
+    color: var(--gold-bright);
+  }
+
+  .portal-name {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 2rem;
+    color: var(--parchment);
+    margin-bottom: 0.4rem;
+    text-shadow: 0 0 15px rgba(244,192,96,0.2);
+    line-height: 1.1;
+  }
+  .portal-name .accent { color: var(--blood-bright); }
+
+  .portal-eyebrow {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    color: var(--gold-bright);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .portal-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .portal-features {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    display: inline-block;
+  }
+  .portal-features li {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--parchment-light);
+    padding: 0.25rem 0 0.25rem 1.4rem;
+    position: relative;
+    line-height: 1.4;
+  }
+  .portal-features li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.85rem;
+  }
+
+  .portal-cta {
+    display: inline-block;
+    padding: 0.7rem 1.8rem;
+    background: linear-gradient(180deg, rgba(184,146,58,0.15), rgba(107,24,24,0.25));
+    border: 1px solid var(--gold);
+    color: var(--parchment);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+  }
+  .portal-card:hover .portal-cta {
+    background: linear-gradient(180deg, rgba(184,146,58,0.4), rgba(160,32,32,0.5));
+    color: var(--parchment-light);
+    box-shadow: 0 0 25px rgba(184,146,58,0.3);
+    letter-spacing: 0.3em;
+  }
+
+  /* footer */
+  .footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(184,146,58,0.2);
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    max-width: 600px;
+    opacity: 0.7;
+    animation: fadeIn 1.5s ease 2.5s both;
+  }
+  .footer p { margin-bottom: 0.3rem; }
+
+  /* mobile */
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem; }
+    .moon { width: 60px; height: 60px; top: 4%; right: 4%; }
+    .candle-glow { width: 150px; height: 150px; }
+    .portal { gap: 1rem; margin-top: 2rem; }
+    .portal-card { padding: 2rem 1.2rem 1.5rem; }
+    .portal-icon { font-size: 2.8rem; }
+    .portal-name { font-size: 1.6rem; }
+    .ornament { width: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="fog"></div>
+<div class="candle-glow tl"></div>
+<div class="candle-glow tr"></div>
+<div class="candle-glow bl"></div>
+<div class="candle-glow br"></div>
+
+<div class="container">
+  <div class="moon"></div>
+
+  <p class="pre-title">~ A Companion Suite for ~</p>
+  <h1 class="main-title">Blood<br/>on the <span class="accent">Clocktower</span></h1>
+
+  <svg class="ornament" viewBox="0 0 220 50">
+    <path d="M10,25 L90,25 M130,25 L210,25" stroke="#b8923a" stroke-width="1"/>
+    <circle cx="110" cy="25" r="4" fill="#b8923a"/>
+    <circle cx="110" cy="25" r="10" fill="none" stroke="#b8923a" stroke-width="0.5"/>
+    <path d="M100,25 L110,15 L120,25 L110,35 Z" fill="none" stroke="#b8923a" stroke-width="0.8"/>
+  </svg>
+
+  <p class="sub-title">~ Ravenswood Bluff ~</p>
+
+  <p class="tagline">Two chambers await the curious. One for those who seek to learn the craft, one for those who wish to spin the tale. Choose your path, traveller.</p>
+
+  <div class="portal">
+    <a class="portal-card" href="/learn">
+      <span class="portal-icon">📖</span>
+      <p class="portal-eyebrow">~ For the Apprentice ~</p>
+      <h2 class="portal-name">The Tutor's <span class="accent">Tome</span></h2>
+      <p class="portal-desc">An interactive primer for new players of Trouble Brewing.</p>
+      <ul class="portal-features">
+        <li>The Primer — six lessons</li>
+        <li>The Grimoire — 22 souls</li>
+        <li>Night Order, both nights</li>
+        <li>Trial of Wits — 10 riddles</li>
+        <li>The Bluff — a deception walkthrough</li>
+        <li>Lexicon of strange tongues</li>
+      </ul>
+      <span class="portal-cta">Begin the Lesson</span>
+    </a>
+
+    <a class="portal-card" href="/grimoire">
+      <span class="portal-icon">☽</span>
+      <p class="portal-eyebrow">~ For the Storyteller ~</p>
+      <h2 class="portal-name">The <span class="accent">Grimoire</span></h2>
+      <p class="portal-desc">A board for running games. Track tokens, reminders, and the long night.</p>
+      <ul class="portal-features">
+        <li>Circular grimoire board</li>
+        <li>Death shrouds &amp; ghost votes</li>
+        <li>Reminder tokens per player</li>
+        <li>Private Storyteller notes</li>
+        <li>The Bluffs panel</li>
+        <li>The Bag — balanced setup generator</li>
+      </ul>
+      <span class="portal-cta">Take Up the Mantle</span>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>An unofficial companion. Blood on the Clocktower is a game by The Pandemonium Institute.</p>
+    <p>~ May the Demon never know your name ~</p>
+  </div>
+</div>
+
+</body>
+</html>

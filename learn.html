@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ravenswood Bluff — A Tutor's Tome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0e08;
+    --parchment: #e8dcc0;
+    --parchment-light: #f2e8d0;
+    --parchment-dark: #c9b994;
+    --blood: #6b1818;
+    --blood-bright: #a02020;
+    --gold: #b8923a;
+    --gold-bright: #d4a84a;
+    --shadow: #0a0604;
+    --good: #2d4a3a;
+    --evil: #4a1818;
+    --candle: #f4c060;
+    --fog: rgba(232, 220, 192, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--shadow);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* === ATMOSPHERIC LAYERS === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(180, 140, 60, 0.08), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(120, 30, 30, 0.10), transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(20, 10, 8, 0.4), rgba(5, 3, 2, 0.9) 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: overlay;
+  }
+
+  .fog {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(ellipse 800px 400px at 50% 0%, rgba(232,220,192,0.06), transparent),
+                radial-gradient(ellipse 600px 300px at 50% 100%, rgba(232,220,192,0.04), transparent);
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0% { transform: translateX(-20px); }
+    100% { transform: translateX(20px); }
+  }
+
+  /* candle flicker */
+  .candle-glow {
+    position: fixed;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,192,96,0.18), transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+    animation: flicker 4s ease-in-out infinite;
+  }
+  .candle-glow.tl { top: -50px; left: -50px; }
+  .candle-glow.tr { top: -50px; right: -50px; animation-delay: -1.5s; }
+  .candle-glow.bl { bottom: -50px; left: -50px; animation-delay: -2.5s; }
+  .candle-glow.br { bottom: -50px; right: -50px; animation-delay: -3.2s; }
+  @keyframes flicker {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    25% { opacity: 1; transform: scale(1.05); }
+    50% { opacity: 0.7; transform: scale(0.98); }
+    75% { opacity: 1; transform: scale(1.03); }
+  }
+
+  /* === LAYOUT === */
+  .app {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* === TITLE PAGE === */
+  .title-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .title-page.hidden { display: none; }
+
+  .ornament {
+    width: 220px;
+    height: 60px;
+    opacity: 0.7;
+    margin: 1rem 0;
+  }
+
+  .pre-title {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    animation: fadeIn 2s ease 0.3s both;
+  }
+
+  .main-title {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    font-weight: 700;
+    color: var(--parchment);
+    text-shadow:
+      0 0 20px rgba(244,192,96,0.3),
+      0 0 40px rgba(160,32,32,0.2),
+      2px 2px 0 var(--shadow);
+    line-height: 1;
+    margin: 0.5rem 0;
+    animation: titleAppear 2.5s ease 0.5s both;
+  }
+  .main-title .accent { color: var(--blood-bright); }
+  @keyframes titleAppear {
+    0% { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  .sub-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    color: var(--gold-bright);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    animation: fadeIn 2s ease 1.5s both;
+  }
+
+  .tagline {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    max-width: 600px;
+    margin: 2rem auto;
+    line-height: 1.7;
+    animation: fadeIn 2s ease 2s both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .begin-btn {
+    margin-top: 2rem;
+    padding: 1rem 3rem;
+    background: linear-gradient(180deg, rgba(184,146,58,0.15), rgba(107,24,24,0.2));
+    border: 1px solid var(--gold);
+    color: var(--parchment);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.4s ease;
+    animation: fadeIn 2s ease 2.5s both;
+  }
+  .begin-btn::before, .begin-btn::after {
+    content: '✦';
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 0.7rem;
+  }
+  .begin-btn::before { left: 0.8rem; }
+  .begin-btn::after { right: 0.8rem; }
+  .begin-btn:hover {
+    background: linear-gradient(180deg, rgba(184,146,58,0.3), rgba(160,32,32,0.4));
+    box-shadow: 0 0 30px rgba(184,146,58,0.4);
+    letter-spacing: 0.4em;
+  }
+
+  .moon {
+    position: absolute;
+    top: 8%;
+    right: 8%;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f2e8d0, #c9b994 60%, #8a7a5a);
+    box-shadow:
+      0 0 40px rgba(232,220,192,0.4),
+      0 0 80px rgba(244,192,96,0.2),
+      inset -10px -10px 25px rgba(0,0,0,0.4);
+    animation: moonGlow 6s ease-in-out infinite alternate;
+  }
+  @keyframes moonGlow {
+    from { box-shadow: 0 0 40px rgba(232,220,192,0.4), 0 0 80px rgba(244,192,96,0.2), inset -10px -10px 25px rgba(0,0,0,0.4); }
+    to { box-shadow: 0 0 60px rgba(232,220,192,0.6), 0 0 120px rgba(244,192,96,0.3), inset -10px -10px 25px rgba(0,0,0,0.4); }
+  }
+
+  /* === MAIN APP CONTAINER === */
+  .main-app {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .main-app.active { display: flex; }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid rgba(184,146,58,0.3);
+    background: linear-gradient(180deg, rgba(26,14,8,0.9), rgba(10,6,4,0.7));
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .top-title {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 1.5rem;
+    color: var(--parchment);
+    cursor: pointer;
+  }
+  .top-title .accent { color: var(--blood-bright); }
+
+  .nav {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid rgba(184,146,58,0.3);
+    color: var(--parchment-dark);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .nav-btn:hover {
+    border-color: var(--gold);
+    color: var(--parchment);
+    background: rgba(184,146,58,0.1);
+  }
+  .nav-btn.active {
+    background: rgba(184,146,58,0.2);
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+
+  .content {
+    flex: 1;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page { display: none; animation: pageIn 0.6s ease; }
+  .page.active { display: block; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === SECTION HEADERS === */
+  .section-header {
+    text-align: center;
+    margin: 1rem 0 3rem;
+  }
+  .section-eyebrow {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--parchment);
+    margin: 0.5rem 0;
+    text-shadow: 0 0 20px rgba(244,192,96,0.2);
+  }
+  .section-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    max-width: 600px;
+    margin: 1rem auto;
+    line-height: 1.7;
+  }
+
+  .divider {
+    text-align: center;
+    color: var(--gold);
+    margin: 2rem 0;
+    letter-spacing: 1rem;
+    opacity: 0.6;
+  }
+
+  /* === MODE SELECT (Home Page) === */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .mode-card {
+    position: relative;
+    padding: 2rem 1.5rem;
+    background:
+      linear-gradient(135deg, rgba(26,14,8,0.6), rgba(10,6,4,0.8)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.6'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+    border: 1px solid rgba(184,146,58,0.4);
+    cursor: pointer;
+    transition: all 0.4s ease;
+    overflow: hidden;
+    text-align: center;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(160,32,32,0.1));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .mode-card:hover {
+    border-color: var(--gold-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 40px rgba(160,32,32,0.2), 0 0 30px rgba(184,146,58,0.2);
+  }
+  .mode-card:hover::before { opacity: 1; }
+
+  .mode-icon {
+    font-size: 2.5rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    text-shadow: 0 0 20px rgba(244,192,96,0.5);
+  }
+  .mode-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .mode-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* === CHARACTER GRIMOIRE === */
+  .grimoire-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.2rem;
+    background: transparent;
+    border: 1px solid rgba(184,146,58,0.4);
+    color: var(--parchment-dark);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .filter-btn[data-team="townsfolk"]:hover, .filter-btn[data-team="townsfolk"].active {
+    background: rgba(45,74,58,0.4); border-color: #6a9676; color: #c8e6d0;
+  }
+  .filter-btn[data-team="outsider"]:hover, .filter-btn[data-team="outsider"].active {
+    background: rgba(80,90,110,0.4); border-color: #8a96b0; color: #d0d8e6;
+  }
+  .filter-btn[data-team="minion"]:hover, .filter-btn[data-team="minion"].active {
+    background: rgba(140,60,30,0.4); border-color: #c87040; color: #f0c0a0;
+  }
+  .filter-btn[data-team="demon"]:hover, .filter-btn[data-team="demon"].active {
+    background: rgba(120,20,20,0.4); border-color: #c83030; color: #f0a0a0;
+  }
+  .filter-btn[data-team="all"]:hover, .filter-btn[data-team="all"].active {
+    background: rgba(184,146,58,0.3); border-color: var(--gold); color: var(--gold-bright);
+  }
+
+  .grimoire {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .char-token {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 3px solid;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .char-token::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.4' numOctaves='3'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .char-token.townsfolk {
+    background: radial-gradient(circle at 30% 30%, #3a5a48, #1a2820);
+    border-color: #6a9676;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .char-token.outsider {
+    background: radial-gradient(circle at 30% 30%, #5a6a80, #2a3040);
+    border-color: #8a96b0;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .char-token.minion {
+    background: radial-gradient(circle at 30% 30%, #8c4830, #401810);
+    border-color: #c87040;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .char-token.demon {
+    background: radial-gradient(circle at 30% 30%, #8a1818, #2a0808);
+    border-color: #c83030;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .char-token:hover {
+    transform: translateY(-6px) scale(1.05);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.6), 0 0 40px rgba(244,192,96,0.3);
+    z-index: 5;
+  }
+
+  .char-symbol {
+    font-size: 1.8rem;
+    margin-bottom: 0.3rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    position: relative;
+    z-index: 2;
+  }
+  .char-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem;
+    color: var(--parchment);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  /* === CHARACTER MODAL === */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,3,2,0.92);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  }
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .modal {
+    position: relative;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    background:
+      linear-gradient(180deg, rgba(40,28,18,0.98), rgba(20,12,8,0.98));
+    border: 1px solid var(--gold);
+    padding: 3rem 2rem 2rem;
+    box-shadow: 0 0 60px rgba(160,32,32,0.4), 0 0 120px rgba(184,146,58,0.2);
+    animation: modalIn 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes modalIn {
+    from { transform: translateY(20px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(184,146,58,0.4);
+    pointer-events: none;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-family: serif;
+    transition: all 0.3s;
+  }
+  .modal-close:hover {
+    background: var(--blood);
+    border-color: var(--blood-bright);
+    color: var(--parchment);
+  }
+
+  .modal-token {
+    width: 140px; height: 140px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    border: 3px solid;
+    position: relative;
+  }
+  .modal-token.townsfolk { background: radial-gradient(circle at 30% 30%, #3a5a48, #1a2820); border-color: #6a9676; }
+  .modal-token.outsider { background: radial-gradient(circle at 30% 30%, #5a6a80, #2a3040); border-color: #8a96b0; }
+  .modal-token.minion { background: radial-gradient(circle at 30% 30%, #8c4830, #401810); border-color: #c87040; }
+  .modal-token.demon { background: radial-gradient(circle at 30% 30%, #8a1818, #2a0808); border-color: #c83030; }
+
+  .modal-symbol { font-size: 3rem; }
+
+  .modal-name {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 2.5rem;
+    color: var(--parchment);
+    text-align: center;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 0 20px rgba(244,192,96,0.3);
+  }
+  .modal-team {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-ability {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    text-align: center;
+    line-height: 1.7;
+    padding: 1rem;
+    border-top: 1px solid rgba(184,146,58,0.3);
+    border-bottom: 1px solid rgba(184,146,58,0.3);
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-section {
+    margin-bottom: 1.2rem;
+  }
+  .modal-section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    color: var(--gold-bright);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .modal-section-title::before, .modal-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(184,146,58,0.3);
+  }
+  .modal-section-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--parchment-light);
+    line-height: 1.7;
+  }
+  .modal-section-body em {
+    color: var(--gold-bright);
+    font-style: italic;
+  }
+
+  /* === TUTORIAL / LESSONS === */
+  .lesson-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .lesson-card {
+    background: linear-gradient(180deg, rgba(40,28,18,0.6), rgba(20,12,8,0.7));
+    border: 1px solid rgba(184,146,58,0.3);
+    padding: 2.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .lesson-card::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px solid rgba(184,146,58,0.2);
+    pointer-events: none;
+  }
+
+  .lesson-num {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 15px rgba(184,146,58,0.4);
+  }
+  .lesson-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.4rem;
+    color: var(--parchment);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(184,146,58,0.3);
+    padding-bottom: 0.8rem;
+  }
+  .lesson-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--parchment-light);
+    line-height: 1.8;
+  }
+  .lesson-body p { margin-bottom: 1rem; }
+  .lesson-body strong { color: var(--gold-bright); font-weight: 600; letter-spacing: 0.05em; }
+  .lesson-body em { color: var(--blood-bright); font-style: italic; }
+  .lesson-body .pull-quote {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--gold);
+    text-align: center;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border-top: 1px solid rgba(184,146,58,0.3);
+    border-bottom: 1px solid rgba(184,146,58,0.3);
+    line-height: 1.6;
+  }
+  .lesson-body ul {
+    list-style: none;
+    padding: 0;
+  }
+  .lesson-body ul li {
+    padding: 0.5rem 0 0.5rem 2rem;
+    position: relative;
+  }
+  .lesson-body ul li::before {
+    content: '✦';
+    position: absolute;
+    left: 0.5rem;
+    color: var(--gold);
+  }
+
+  .team-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .team-card {
+    padding: 1.2rem;
+    border: 1px solid;
+    text-align: center;
+  }
+  .team-card.townsfolk { border-color: #6a9676; background: rgba(45,74,58,0.2); }
+  .team-card.outsider { border-color: #8a96b0; background: rgba(80,90,110,0.2); }
+  .team-card.minion { border-color: #c87040; background: rgba(140,60,30,0.2); }
+  .team-card.demon { border-color: #c83030; background: rgba(120,20,20,0.2); }
+  .team-card h4 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .team-card.townsfolk h4 { color: #a0d0a8; }
+  .team-card.outsider h4 { color: #b0c0d8; }
+  .team-card.minion h4 { color: #e0a880; }
+  .team-card.demon h4 { color: #e08080; }
+  .team-card p {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* === NIGHT ORDER === */
+  .night-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2rem;
+    border: 1px solid var(--gold);
+    width: max-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .night-toggle button {
+    padding: 0.7rem 2rem;
+    background: transparent;
+    border: none;
+    color: var(--parchment-dark);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .night-toggle button.active {
+    background: var(--gold);
+    color: var(--shadow);
+  }
+
+  .night-list {
+    max-width: 700px;
+    margin: 0 auto;
+    list-style: none;
+    position: relative;
+  }
+  .night-list::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, var(--gold) 10%, var(--gold) 90%, transparent);
+    opacity: 0.4;
+  }
+
+  .night-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    position: relative;
+  }
+
+  .night-num {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--shadow), #1a0e08);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 1.5rem;
+    color: var(--gold-bright);
+    z-index: 2;
+    box-shadow: 0 0 20px rgba(184,146,58,0.3);
+  }
+
+  .night-info {
+    flex: 1;
+    padding: 0.8rem 1.2rem;
+    background: linear-gradient(135deg, rgba(40,28,18,0.5), rgba(20,12,8,0.6));
+    border-left: 2px solid;
+  }
+  .night-info.townsfolk { border-left-color: #6a9676; }
+  .night-info.outsider { border-left-color: #8a96b0; }
+  .night-info.minion { border-left-color: #c87040; }
+  .night-info.demon { border-left-color: #c83030; }
+
+  .night-char-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    color: var(--parchment);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .night-action {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* === QUIZ === */
+  .quiz-container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .quiz-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(184,146,58,0.2);
+    margin: 0 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blood), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  .quiz-card {
+    background: linear-gradient(180deg, rgba(40,28,18,0.7), rgba(20,12,8,0.8));
+    border: 1px solid rgba(184,146,58,0.4);
+    padding: 2.5rem;
+    position: relative;
+  }
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(184,146,58,0.2);
+    pointer-events: none;
+  }
+
+  .quiz-question {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--parchment);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .quiz-scenario {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--parchment-light);
+    line-height: 1.7;
+    padding: 1rem;
+    border-left: 2px solid var(--gold);
+    background: rgba(184,146,58,0.08);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .quiz-option {
+    padding: 1rem 1.5rem;
+    background: rgba(26,14,8,0.6);
+    border: 1px solid rgba(184,146,58,0.3);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1.5;
+  }
+  .quiz-option:hover:not(.revealed) {
+    border-color: var(--gold);
+    background: rgba(184,146,58,0.15);
+    transform: translateX(4px);
+  }
+  .quiz-option.correct {
+    border-color: #6a9676;
+    background: rgba(45,74,58,0.4);
+    color: #c8e6d0;
+  }
+  .quiz-option.incorrect {
+    border-color: #c83030;
+    background: rgba(120,20,20,0.3);
+    color: #f0a0a0;
+  }
+  .quiz-option.revealed {
+    cursor: default;
+  }
+
+  .quiz-explanation {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    background: rgba(184,146,58,0.1);
+    border: 1px solid var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--parchment-light);
+    line-height: 1.7;
+    display: none;
+  }
+  .quiz-explanation.shown {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+  .quiz-explanation strong {
+    color: var(--gold-bright);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-next {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .ornate-btn {
+    padding: 0.8rem 2rem;
+    background: linear-gradient(180deg, rgba(184,146,58,0.2), rgba(107,24,24,0.3));
+    border: 1px solid var(--gold);
+    color: var(--parchment);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .ornate-btn:hover {
+    background: linear-gradient(180deg, rgba(184,146,58,0.4), rgba(160,32,32,0.5));
+    box-shadow: 0 0 20px rgba(184,146,58,0.3);
+  }
+  .ornate-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .quiz-result {
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .quiz-result-icon {
+    font-size: 5rem;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(244,192,96,0.5);
+    margin-bottom: 1rem;
+  }
+  .quiz-result-score {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 4rem;
+    color: var(--parchment);
+    margin: 1rem 0;
+  }
+  .quiz-result-msg {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--gold-bright);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  /* === BLUFFING SIMULATOR === */
+  .scenario-card {
+    background: linear-gradient(180deg, rgba(40,28,18,0.7), rgba(20,12,8,0.8));
+    border: 1px solid rgba(184,146,58,0.4);
+    padding: 2.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .scenario-card::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: 8px; bottom: 8px;
+    border: 1px solid rgba(184,146,58,0.2);
+    pointer-events: none;
+  }
+
+  .scenario-stage {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 0.8rem;
+  }
+  .scenario-title {
+    font-family: 'UnifrakturCook', cursive;
+    font-size: 2rem;
+    color: var(--parchment);
+    text-align: center;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 20px rgba(244,192,96,0.2);
+  }
+  .scenario-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--parchment-light);
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+  .scenario-body p { margin-bottom: 1rem; }
+  .scenario-body em { color: var(--gold-bright); font-style: italic; }
+
+  /* === FOOTER === */
+  .footer {
+    padding: 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(184,146,58,0.2);
+    margin-top: 3rem;
+  }
+  .footer p {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--parchment-dark);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  /* === SCROLLBAR === */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--shadow); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* Tablet/Mobile */
+  @media (max-width: 768px) {
+    .top-bar { flex-direction: column; gap: 0.8rem; padding: 1rem; }
+    .content { padding: 1rem; }
+    .modal { padding: 2rem 1.2rem; }
+    .modal-name { font-size: 1.8rem; }
+    .lesson-card { padding: 1.5rem; }
+    .quiz-card { padding: 1.5rem; }
+    .scenario-card { padding: 1.5rem; }
+    .nav { justify-content: center; }
+    .grimoire { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.8rem; }
+    .char-symbol { font-size: 1.3rem; }
+    .char-name { font-size: 0.65rem; }
+    .night-list::before { left: 22px; }
+    .night-num { width: 44px; height: 44px; font-size: 1.1rem; }
+    .night-step { gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="fog"></div>
+<div class="candle-glow tl"></div>
+<div class="candle-glow tr"></div>
+<div class="candle-glow bl"></div>
+<div class="candle-glow br"></div>
+
+<!-- TITLE PAGE -->
+<div class="app" id="title-page">
+  <div class="title-page">
+    <div class="moon"></div>
+    <div class="pre-title">~ A Tutor's Tome for ~</div>
+    <h1 class="main-title">Blood<br/>on the <span class="accent">Clocktower</span></h1>
+    <svg class="ornament" viewBox="0 0 220 60">
+      <path d="M10,30 L90,30 M130,30 L210,30" stroke="#b8923a" stroke-width="1"/>
+      <circle cx="110" cy="30" r="4" fill="#b8923a"/>
+      <circle cx="110" cy="30" r="10" fill="none" stroke="#b8923a" stroke-width="0.5"/>
+      <path d="M100,30 L110,20 L120,30 L110,40 Z" fill="none" stroke="#b8923a" stroke-width="0.8"/>
+    </svg>
+    <p class="sub-title">~ Trouble Brewing ~</p>
+    <p class="tagline">Within these pages lie the secrets of Ravenswood Bluff — a haunted hamlet where good and evil meet at twilight. Press onward, traveller, and learn the craft of deduction, deception, and survival.</p>
+    <button class="begin-btn" onclick="enterApp()">Cross the Threshold</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-app" id="main-app">
+  <header class="top-bar">
+    <div class="top-title" onclick="goHome()">Ravenswood <span class="accent">Bluff</span></div>
+    <nav class="nav" id="nav">
+      <a class="nav-btn" href="/" style="text-decoration: none; display: inline-flex; align-items: center;" title="Back to portal">⌂</a>
+      <button class="nav-btn active" data-page="home">Home</button>
+      <button class="nav-btn" data-page="lessons">The Primer</button>
+      <button class="nav-btn" data-page="grimoire">Grimoire</button>
+      <button class="nav-btn" data-page="nightorder">Night Order</button>
+      <button class="nav-btn" data-page="quiz">Trial of Wits</button>
+      <button class="nav-btn" data-page="scenarios">The Bluff</button>
+      <a class="nav-btn" href="/grimoire" style="text-decoration: none; display: inline-flex; align-items: center; border-color: rgba(212,168,74,0.6); color: var(--gold-bright);" title="Storyteller's Grimoire">☽ Run a Game</a>
+    </nav>
+  </header>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Welcome, Storyteller's Pupil ~</p>
+        <h2 class="section-title">Choose Your Path</h2>
+        <p class="section-desc">Six chambers await within this tome. Wander where curiosity leads, or follow the path of the apprentice from primer to trial.</p>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="goPage('lessons')">
+          <div class="mode-icon">⚜</div>
+          <div class="mode-name">The Primer</div>
+          <div class="mode-desc">Begin here. Learn the bones of the game — teams, phases, and the dance of day and night.</div>
+        </div>
+        <div class="mode-card" onclick="goPage('grimoire')">
+          <div class="mode-icon">☽</div>
+          <div class="mode-name">The Grimoire</div>
+          <div class="mode-desc">Twenty-two souls inhabit Trouble Brewing. Inspect each token and learn their craft.</div>
+        </div>
+        <div class="mode-card" onclick="goPage('nightorder')">
+          <div class="mode-icon">✶</div>
+          <div class="mode-name">Night Order</div>
+          <div class="mode-desc">When the candles dim, who wakes first? Trace the order of the long night.</div>
+        </div>
+        <div class="mode-card" onclick="goPage('quiz')">
+          <div class="mode-icon">⚔</div>
+          <div class="mode-name">Trial of Wits</div>
+          <div class="mode-desc">Ten riddles drawn from real games. Prove your sharpness, apprentice.</div>
+        </div>
+        <div class="mode-card" onclick="goPage('scenarios')">
+          <div class="mode-icon">☠</div>
+          <div class="mode-name">The Bluff</div>
+          <div class="mode-desc">A walkthrough in the art of deception — how to lie when your life depends on it.</div>
+        </div>
+        <div class="mode-card" onclick="goPage('glossary')">
+          <div class="mode-icon">✦</div>
+          <div class="mode-name">Lexicon</div>
+          <div class="mode-desc">Strange tongues echo at the table. Decipher the words the veterans use.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSONS -->
+    <section class="page" id="page-lessons">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the First ~</p>
+        <h2 class="section-title">The Primer</h2>
+        <p class="section-desc">A gentle walk through the foundations. Read each leaf in turn.</p>
+      </div>
+
+      <div class="lesson-container">
+
+        <div class="lesson-card">
+          <div class="lesson-num">I.</div>
+          <h3 class="lesson-title">What Manner of Game is This?</h3>
+          <div class="lesson-body">
+            <p><strong>Blood on the Clocktower</strong> is a social deduction game for 5 to 20 players. The town of Ravenswood Bluff has been infiltrated by a Demon. Each night, the Demon kills a townsperson. Each day, the town gathers to argue, accuse, and ultimately execute someone they suspect is evil.</p>
+            <p class="pull-quote">"Good wins by executing the Demon. Evil wins when only two players remain."</p>
+            <p>One person — the <strong>Storyteller</strong> — sits apart from the game. They run the night phases, deliver information, and act as a benevolent narrator. They are not your enemy. They are the dungeon master of murder.</p>
+            <p>Trouble Brewing is the <strong>beginner script</strong>. It contains 22 characters and is the recommended starting point. Every game uses a subset of these characters chosen by the Storyteller.</p>
+          </div>
+        </div>
+
+        <div class="lesson-card">
+          <div class="lesson-num">II.</div>
+          <h3 class="lesson-title">The Four Teams</h3>
+          <div class="lesson-body">
+            <p>Every player belongs to one of four character types. The first two are good; the last two are evil.</p>
+            <div class="team-row">
+              <div class="team-card townsfolk">
+                <h4>Townsfolk</h4>
+                <p>Good. Have a helpful ability. The backbone of the town.</p>
+              </div>
+              <div class="team-card outsider">
+                <h4>Outsiders</h4>
+                <p>Good — but unhelpful. Their abilities harm the town despite their loyalty.</p>
+              </div>
+              <div class="team-card minion">
+                <h4>Minions</h4>
+                <p>Evil. They aid the Demon. They know the Demon. They will lie.</p>
+              </div>
+              <div class="team-card demon">
+                <h4>Demon</h4>
+                <p>Evil. Kills at night. Knows their Minions. To kill the Demon is to win the game.</p>
+              </div>
+            </div>
+            <p>The number of each team depends on player count. In a 10-player game: 7 Townsfolk, 0 Outsiders, 2 Minions, 1 Demon — though scripts often modify these counts.</p>
+            <p><em>Important:</em> Outsiders are <strong>good</strong>. They vote with the town. They want the Demon dead. But their abilities tend to cause trouble — drunkenness, lost information, miscounted Outsider counts. They are good people with bad luck.</p>
+          </div>
+        </div>
+
+        <div class="lesson-card">
+          <div class="lesson-num">III.</div>
+          <h3 class="lesson-title">The Cycle of Days and Nights</h3>
+          <div class="lesson-body">
+            <p>A game of Clocktower runs in alternating phases.</p>
+            <ul>
+              <li><strong>Night Phase</strong> — All players close their eyes. The Storyteller wakes characters in a strict order. The Demon kills. Information is delivered. The dawn breaks.</li>
+              <li><strong>Day Phase</strong> — Players open their eyes. The Storyteller announces who died. The town talks freely. Public discussion, private whispers, accusations, defences.</li>
+              <li><strong>Nominations</strong> — Any living player may nominate any living player for execution. Each player may nominate only once per day, and be nominated only once per day.</li>
+              <li><strong>The Vote</strong> — All living players vote on the nomination. Tied votes do nothing. Living players have one vote; dead players have one <strong>ghost vote</strong> for the entire remaining game.</li>
+              <li><strong>Execution</strong> — The nominee with the most votes (and at least half the living players in favour) is executed and dies. Then night falls again.</li>
+            </ul>
+            <p class="pull-quote">"Death is not silence. The dead still speak — they simply may not nominate, and have but one vote left to spend."</p>
+          </div>
+        </div>
+
+        <div class="lesson-card">
+          <div class="lesson-num">IV.</div>
+          <h3 class="lesson-title">The First Night is Different</h3>
+          <div class="lesson-body">
+            <p>The very first night has its own order, distinct from every other night that follows.</p>
+            <p>On the <strong>first night</strong>, many characters learn their starting information: the Washerwoman learns of a Townsfolk, the Librarian learns of an Outsider, the Investigator learns of a Minion. The Demon learns who their Minions are, and three good characters who are <em>not</em> in play (their "bluffs"). Crucially, <strong>nobody dies on the first night</strong>.</p>
+            <p>On <strong>every other night</strong>, the Demon kills, the Empath learns the alignment of their neighbours, the Fortune Teller scans for the Demon, the Undertaker learns who was executed yesterday, and so on.</p>
+            <p>Learning which information comes which night is the heart of becoming a competent player. The Night Order chamber will teach you this in full.</p>
+          </div>
+        </div>
+
+        <div class="lesson-card">
+          <div class="lesson-num">V.</div>
+          <h3 class="lesson-title">Drunk, Poisoned, and Lying</h3>
+          <div class="lesson-body">
+            <p>Information in Clocktower is <em>never</em> certain. There are three reasons a character's ability may give false information:</p>
+            <ul>
+              <li>They are <strong>drunk</strong> — typically because the Drunk character believes they are a different Townsfolk but is not. They think their ability works. It does not.</li>
+              <li>They are <strong>poisoned</strong> — usually by the Poisoner, who picks one player each night to poison until the next dusk.</li>
+              <li>They are <strong>evil and lying</strong> — Minions and the Demon claim to be good characters and invent fake information.</li>
+            </ul>
+            <p class="pull-quote">"Every word at the table is a clue, not a fact. The town's task is to weigh testimony, not to trust it."</p>
+            <p>This is why a single piece of information rarely wins a game. The town wins by triangulating, comparing, and finding the story that explains all the evidence.</p>
+          </div>
+        </div>
+
+        <div class="lesson-card">
+          <div class="lesson-num">VI.</div>
+          <h3 class="lesson-title">Three Habits of the Apprentice</h3>
+          <div class="lesson-body">
+            <p>Three habits will carry you further than any rulebook.</p>
+            <ul>
+              <li><strong>Talk to everyone, privately.</strong> The day phase is for one-on-one whispers as much as the open square. A player who only speaks in public is hiding.</li>
+              <li><strong>Share your information — but choose when.</strong> Holding a Fortune Teller "no" too long lets evil construct false narratives. Sharing it too soon paints a target on your back. Find the middle path.</li>
+              <li><strong>Track the count.</strong> Note who claims what. If two players claim Empath, one is lying or drunk. If no one claims Undertaker after an execution, evil is hiding something.</li>
+            </ul>
+            <p class="pull-quote">"A quiet good player is a useless good player. Speak — even when you are wrong."</p>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin: 2rem 0;">
+          <button class="ornate-btn" onclick="goPage('grimoire')">Onward, to the Grimoire</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GRIMOIRE -->
+    <section class="page" id="page-grimoire">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the Second ~</p>
+        <h2 class="section-title">The Grimoire</h2>
+        <p class="section-desc">Twenty-two souls compose the Trouble Brewing script. Touch any token to learn their craft.</p>
+      </div>
+
+      <div class="grimoire-controls">
+        <button class="filter-btn active" data-team="all">All Souls</button>
+        <button class="filter-btn" data-team="townsfolk">Townsfolk</button>
+        <button class="filter-btn" data-team="outsider">Outsiders</button>
+        <button class="filter-btn" data-team="minion">Minions</button>
+        <button class="filter-btn" data-team="demon">Demon</button>
+      </div>
+
+      <div class="grimoire" id="grimoire-grid"></div>
+    </section>
+
+    <!-- NIGHT ORDER -->
+    <section class="page" id="page-nightorder">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the Third ~</p>
+        <h2 class="section-title">The Long Night</h2>
+        <p class="section-desc">When the candles are snuffed, the Storyteller wakes the players in this order.</p>
+      </div>
+
+      <div class="night-toggle">
+        <button class="active" data-night="first">First Night</button>
+        <button data-night="other">Other Nights</button>
+      </div>
+
+      <ol class="night-list" id="night-list"></ol>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="page" id="page-quiz">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the Fourth ~</p>
+        <h2 class="section-title">Trial of Wits</h2>
+        <p class="section-desc">Ten riddles, each drawn from situations real games conjure. Choose wisely.</p>
+      </div>
+
+      <div class="quiz-container" id="quiz-container"></div>
+    </section>
+
+    <!-- SCENARIOS / BLUFFING -->
+    <section class="page" id="page-scenarios">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the Fifth ~</p>
+        <h2 class="section-title">The Bluff</h2>
+        <p class="section-desc">An immersive walkthrough — the art of lying through your teeth, and the art of seeing through someone else's.</p>
+      </div>
+      <div id="scenarios-container"></div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="page" id="page-glossary">
+      <div class="section-header">
+        <p class="section-eyebrow">~ Chapter the Sixth ~</p>
+        <h2 class="section-title">Lexicon</h2>
+        <p class="section-desc">The strange tongues spoken at the Clocktower table, translated.</p>
+      </div>
+      <div class="lesson-container" id="glossary-container"></div>
+    </section>
+
+  </div>
+
+  <footer class="footer">
+    <p>~ Ravenswood Bluff awaits. May the Demon never know your name. ~</p>
+    <p style="margin-top: 0.5rem; opacity: 0.6;">An unofficial learning tool. Blood on the Clocktower is a game by The Pandemonium Institute.</p>
+  </footer>
+</div>
+
+<!-- CHARACTER MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+  // === CHARACTER DATA ===
+  const CHARACTERS = [
+    // TOWNSFOLK
+    { name: "Washerwoman", team: "townsfolk", symbol: "🧺",
+      ability: "You start knowing that 1 of 2 players is a particular Townsfolk.",
+      tip: "Your information is given on the first night only. If poisoned or drunk, both names and the role you see may be wrong.",
+      bluffing: "Easy to bluff if no real Washerwoman exists. Pick two Townsfolk-looking targets and a role neither claims to be.",
+      worth: "Locks in one trusted Townsfolk early. Lets the team build outwards from a foundation."
+    },
+    { name: "Librarian", team: "townsfolk", symbol: "📖",
+      ability: "You start knowing that 1 of 2 players is a particular Outsider. (Or 0.)",
+      tip: "If you receive '0', no Outsiders are in play — extremely valuable information that constrains everything.",
+      bluffing: "Powerful bluff. Claiming '0' is also a viable evil play — but be ready when the real Librarian appears.",
+      worth: "Tells the team how many Outsiders are present. Often the most game-shaping information."
+    },
+    { name: "Investigator", team: "townsfolk", symbol: "🔍",
+      ability: "You start knowing that 1 of 2 players is a particular Minion.",
+      tip: "Names two players, one of whom is a specific Minion. The other is a Townsfolk or Outsider being framed by chance.",
+      bluffing: "Easy bluff. Picking a quiet player and a louder one as your 'pair' creates instant drama.",
+      worth: "Pins half of evil's bench in the first hour of play. Trust your Investigator."
+    },
+    { name: "Chef", team: "townsfolk", symbol: "🍷",
+      ability: "You start knowing how many pairs of evil players are sitting next to each other.",
+      tip: "A '0' means evil is spread apart. A '1' or '2' means evil neighbours each other — narrows seating.",
+      bluffing: "Useful evil bluff because it doesn't require finger-pointing — only a number.",
+      worth: "Constrains seating reads. Most useful when combined with other info."
+    },
+    { name: "Empath", team: "townsfolk", symbol: "👁",
+      ability: "Each night, you learn how many of your 2 alive neighbours are evil.",
+      tip: "A walking detector. If your number jumps mid-game, an evil player moved next to you (someone in between died).",
+      bluffing: "A common evil bluff. Reading '0' indefinitely is safe but boring; eventually you must commit.",
+      worth: "Continuous information across the whole game. Wakes every night."
+    },
+    { name: "Fortune Teller", team: "townsfolk", symbol: "🔮",
+      ability: "Each night, choose 2 players: you learn if either is the Demon. There is a good player that registers as a Demon to you.",
+      tip: "Your 'red herring' is a good player who always pings as a Demon. Distinguishing the herring from the real Demon is the puzzle.",
+      bluffing: "A very strong evil bluff. Pick 'no' on most nights; once on a known-good player, declare a 'yes' and accuse someone.",
+      worth: "The most direct path to a confirmed Demon. The Storyteller cannot easily shield the Demon from this scan."
+    },
+    { name: "Undertaker", team: "townsfolk", symbol: "⚰",
+      ability: "Each night except the first, you learn which character died by execution today.",
+      tip: "Watch for execution claims that don't match what you learn. If the Mayor was executed and you see 'Mayor', you have a confirmed Mayor.",
+      bluffing: "Trivial evil bluff after the first execution. Pick a Townsfolk that suits the narrative.",
+      worth: "Confirms (or destroys) execution claims. The town's lie-detector."
+    },
+    { name: "Monk", team: "townsfolk", symbol: "🛡",
+      ability: "Each night except the first, choose a player (not yourself): they are safe from the Demon tonight.",
+      tip: "Protect your top suspected Townsfolk. Don't tell the table — let evil swing and miss.",
+      bluffing: "Awkward bluff because results are invisible. Easiest to claim Monk on a no-kill night.",
+      worth: "Saves lives. Indirectly identifies the Demon if the kill is misdirected."
+    },
+    { name: "Ravenkeeper", team: "townsfolk", symbol: "🦅",
+      ability: "If you die at night, you wake to choose a player: you learn their character.",
+      tip: "On death, the Storyteller wakes you. Pick the player you most suspect is the Demon.",
+      bluffing: "Only bluffable after dying at night — a window of opportunity for evil players who died.",
+      worth: "A posthumous strike. Often unmasks the Demon directly."
+    },
+    { name: "Virgin", team: "townsfolk", symbol: "✝",
+      ability: "The first time you are nominated, if the nominator is a Townsfolk, they are executed immediately.",
+      tip: "Sit on this. Don't reveal until you're nominated — the surprise is half the power.",
+      bluffing: "Strong evil bluff. Claiming Virgin makes the town protect you from nominations.",
+      worth: "Forces evil to nominate you carefully. A confirmed Townsfolk if you trigger and the nominator dies."
+    },
+    { name: "Slayer", team: "townsfolk", symbol: "🏹",
+      ability: "Once per game, during the day, publicly choose a player: if they are the Demon, they die.",
+      tip: "Save it. Use it on a strongly-confirmed Demon suspect. A failed Slayer shot gives evil enormous information.",
+      bluffing: "The premier evil bluff. Claim Slayer; threaten to shoot; the Demon will avoid killing you.",
+      worth: "The town's one-shot kill switch. Public, dramatic, decisive."
+    },
+    { name: "Soldier", team: "townsfolk", symbol: "⚔",
+      ability: "You are safe from the Demon.",
+      tip: "Never killed at night by the Demon's regular ability. Claim early — drawing the kill onto someone else is the point.",
+      bluffing: "Bluffable but risky — if you 'die' at night while claiming Soldier, you must explain.",
+      worth: "Forces the Demon to avoid you. Soaks attention."
+    },
+    { name: "Mayor", team: "townsfolk", symbol: "👑",
+      ability: "If only 3 players live and no execution occurs, your team wins. If you die at night, another player might die instead.",
+      tip: "The win condition. If the town can survive to 3 alive on a tied or no-execution day, good wins instantly.",
+      bluffing: "Excellent evil bluff. Encourages no-execution days that secretly run the clock for evil.",
+      worth: "An alternate win condition. Changes how the late game is played."
+    },
+    // OUTSIDERS
+    { name: "Butler", team: "outsider", symbol: "🍽",
+      ability: "Each night, choose a player (not yourself): you may only vote tomorrow if they are voting too.",
+      tip: "Pick a Townsfolk you trust. If you pick a Minion, your vote becomes a weapon for evil.",
+      bluffing: "Often used as an evil bluff to hide a Minion. Easy because the action is private.",
+      worth: "Slightly weakens the town's voting power. The Butler is good, but disadvantaged."
+    },
+    { name: "Drunk", team: "outsider", symbol: "🍺",
+      ability: "You do not know you are the Drunk. You think you are a Townsfolk, but your ability malfunctions.",
+      tip: "You don't know you're the Drunk. You'll think you're (say) the Empath. Your info is garbage — but you'll defend it sincerely.",
+      bluffing: "You ARE the bluff. Evil benefits from your false info muddying the waters.",
+      worth: "Counts as an Outsider, increasing the Outsider count. The Storyteller chooses which Townsfolk you think you are."
+    },
+    { name: "Recluse", team: "outsider", symbol: "🕯",
+      ability: "You might register as evil and as a Minion or Demon to abilities that check, even though you are good.",
+      tip: "You might ping as evil to the Empath, Fortune Teller, Investigator, or Undertaker. You're still good — the town must navigate around you.",
+      bluffing: "Naturally generates false-positives. Evil loves having a Recluse around.",
+      worth: "A walking misdirection. The Storyteller decides each time whether you register as evil."
+    },
+    { name: "Saint", team: "outsider", symbol: "✟",
+      ability: "If you are executed, your team loses.",
+      tip: "Claim Saint loudly. The town must not execute you. Evil will try to manipulate the town into doing exactly that.",
+      bluffing: "Devastating bluff. If evil convinces the town to execute a 'Saint', good loses on the spot.",
+      worth: "A walking bomb. Forces the town to use other tools to clear suspicion off you."
+    },
+    // MINIONS
+    { name: "Poisoner", team: "minion", symbol: "🧪",
+      ability: "Each night, choose a player: their ability malfunctions tonight and tomorrow day.",
+      tip: "Pick high-information characters: Fortune Teller, Empath, Undertaker. Make their info worthless.",
+      bluffing: "The Poisoner is the Minion the town fears most. They explain why good information is wrong.",
+      worth: "Sabotages information. Drives wedges into the town's trust web."
+    },
+    { name: "Spy", team: "minion", symbol: "🎭",
+      ability: "Each night, you see the Grimoire. You might register as good, and as a Townsfolk or Outsider, even though you are evil.",
+      tip: "You see everything — every character, every drunk, every poisoned, every reminder. Use this to coordinate the team.",
+      bluffing: "Often claims Townsfolk roles. Your registers-as-good ability protects you from the Empath and Investigator.",
+      worth: "Total information advantage. Makes evil play near-perfectly. Hard to detect."
+    },
+    { name: "Scarlet Woman", team: "minion", symbol: "🌹",
+      ability: "If there are 5 or more players alive and the Demon dies, you become the Demon.",
+      tip: "If the Demon is executed early, you take over. Stay alive and stay above suspicion until then.",
+      bluffing: "Often claims a Townsfolk role and stays subtle. The Scarlet Woman is the safety net.",
+      worth: "Prevents the easy Demon execution win. The game continues."
+    },
+    { name: "Baron", team: "minion", symbol: "🎩",
+      ability: "There are extra Outsiders in play. [+2 Outsiders]",
+      tip: "Adds 2 Outsiders to the script. More Drunks, Recluses, Saints, Butlers — more confusion for the town.",
+      bluffing: "Often claims Outsider roles themselves, or claims a 'clean' Townsfolk role.",
+      worth: "Bends the script's character distribution to evil's favour."
+    },
+    // DEMON
+    { name: "Imp", team: "demon", symbol: "👹",
+      ability: "Each night except the first, choose a player: they die. If you choose yourself, a Minion becomes the Imp.",
+      tip: "The starsign of evil. Kills every night. Can 'star pass' — kill yourself to make a Minion the new Imp, escaping the Slayer.",
+      bluffing: "Claims any Townsfolk that fits the table. Common bluffs: Slayer, Mayor, Soldier, Recluse.",
+      worth: "The win condition. Kill the Imp, end the game. Unless the Scarlet Woman is in play."
+    }
+  ];
+
+  // Note: TB has 13 Townsfolk, 4 Outsiders, 4 Minions, 1 Demon = 22 characters in actual TB script.
+  // Adjusting count comment for accuracy.
+
+  // === NIGHT ORDER ===
+  const FIRST_NIGHT = [
+    { char: "Poisoner", team: "minion", action: "The Poisoner wakes and points at a player: that player's ability malfunctions tonight and tomorrow." },
+    { char: "Spy", team: "minion", action: "The Spy opens their eyes and is shown the Grimoire for as long as they wish." },
+    { char: "Washerwoman", team: "townsfolk", action: "The Washerwoman is shown two players and one Townsfolk character token. One of those two players is that Townsfolk." },
+    { char: "Librarian", team: "townsfolk", action: "The Librarian is shown two players and one Outsider character token — or, if no Outsiders are in play, a single '0' gesture." },
+    { char: "Investigator", team: "townsfolk", action: "The Investigator is shown two players and one Minion character token. One of those two players is that Minion." },
+    { char: "Chef", team: "townsfolk", action: "The Chef is shown a number — how many pairs of evil players sit next to each other." },
+    { char: "Empath", team: "townsfolk", action: "The Empath is shown a number — how many of their two alive neighbours are evil." },
+    { char: "Fortune Teller", team: "townsfolk", action: "The Fortune Teller chooses two players and is told whether either is the Demon. A red herring is set." },
+    { char: "Butler", team: "outsider", action: "The Butler chooses a player — their master. They may only vote tomorrow if their master votes." },
+    { char: "Demon Info", team: "demon", action: "The Demon learns their Minions, and is shown three good characters NOT in play (their bluffs)." },
+    { char: "Minion Info", team: "minion", action: "All Minions open their eyes and see each other and the Demon." }
+  ];
+
+  const OTHER_NIGHTS = [
+    { char: "Poisoner", team: "minion", action: "The Poisoner picks a player to poison until the next dusk." },
+    { char: "Monk", team: "townsfolk", action: "The Monk chooses a player (not themselves) to protect from the Demon tonight." },
+    { char: "Spy", team: "minion", action: "The Spy opens their eyes and sees the Grimoire." },
+    { char: "Scarlet Woman", team: "minion", action: "If the Demon died today and 5+ players remain, the Scarlet Woman becomes the Demon." },
+    { char: "Imp", team: "demon", action: "The Imp chooses a player to kill. They may choose themselves — a 'star pass' — making a Minion the new Imp." },
+    { char: "Ravenkeeper", team: "townsfolk", action: "If the Ravenkeeper died at night, they wake and choose a player: they learn that player's character." },
+    { char: "Undertaker", team: "townsfolk", action: "The Undertaker learns which character was executed today." },
+    { char: "Empath", team: "townsfolk", action: "The Empath learns how many of their two alive neighbours are evil." },
+    { char: "Fortune Teller", team: "townsfolk", action: "The Fortune Teller picks two players and learns whether either is the Demon." },
+    { char: "Butler", team: "outsider", action: "The Butler picks a master for the next day." }
+  ];
+
+  // === QUIZ DATA ===
+  const QUIZ = [
+    {
+      q: "On the first night of a Trouble Brewing game, you receive information as the Washerwoman: 'One of these two players is the Empath.' What can you conclude with certainty?",
+      scenario: null,
+      options: [
+        "One of them is the Empath, period.",
+        "Most likely one of them is the Empath — but you might be drunk or poisoned.",
+        "Both of them are Townsfolk.",
+        "The Empath is definitely in play, even if neither of those players is them."
+      ],
+      correct: 1,
+      explain: "Information in Clocktower is never absolute. If you are the Drunk, you only THINK you're the Washerwoman — your info is garbage. If you are poisoned (rare on the first night but possible), it's also false. The Empath might not be in play at all. You must hold information loosely."
+    },
+    {
+      q: "You are the Empath. Last night you saw '0' (no evil neighbours). Tonight, your right-hand neighbour was killed by the Demon. Tonight you see '1'. What is the most likely explanation?",
+      scenario: null,
+      options: [
+        "One of the two original neighbours was secretly evil all along.",
+        "The new neighbour on the right (the next living player clockwise) is evil.",
+        "You're being poisoned now.",
+        "The Demon is one of the players you've never been adjacent to."
+      ],
+      correct: 1,
+      explain: "When a neighbour dies, the Empath's adjacency shifts to the next living player. The reading changed from 0 to 1, meaning the new right-hand neighbour is evil. This is one of the strongest, cleanest signals in the game — but always remember poisoning can flip it."
+    },
+    {
+      q: "Three players in your game have claimed to be the Fortune Teller. There can only be one Fortune Teller in any game. What is the most prudent conclusion?",
+      scenario: null,
+      options: [
+        "Two of them are evil bluffs.",
+        "One is real; the others are evil and/or the Drunk.",
+        "All three must be evil.",
+        "The Storyteller has made an error."
+      ],
+      correct: 1,
+      explain: "Only one player has the actual Fortune Teller token. The other two are some combination of (a) evil players bluffing, or (b) the Drunk, who genuinely believes they are the Fortune Teller. The town must work out which is which through behaviour and corroborating information."
+    },
+    {
+      q: "You are good, and you privately believe Player A is the Demon. The Slayer publicly shoots Player A. Nothing happens. What can you conclude?",
+      scenario: null,
+      options: [
+        "Player A is definitely not the Demon.",
+        "Player A is not the Demon OR the Slayer was drunk/poisoned OR the Slayer is bluffing.",
+        "The Slayer was bluffing — they're evil.",
+        "The Storyteller made a mistake."
+      ],
+      correct: 1,
+      explain: "A failed Slayer shot is suggestive, not definitive. The Slayer could be the Drunk (believing they're the Slayer), poisoned by the Poisoner, or — most importantly — an evil player bluffing Slayer to bait good into thinking A is cleared. Slayer shots reveal information, but never absolute truth."
+    },
+    {
+      q: "You are an evil Minion, and the Demon has just been executed. There are 6 players alive. The Scarlet Woman is in play. What happens?",
+      scenario: null,
+      options: [
+        "Good wins immediately.",
+        "The Scarlet Woman becomes the new Demon at the next nightfall.",
+        "The game ends in a draw.",
+        "Nothing — the Demon was killed during the day, so the Scarlet Woman ability does not trigger."
+      ],
+      correct: 1,
+      explain: "The Scarlet Woman's ability is precisely this safety net: if 5+ players are alive and the Demon dies (day or night), she becomes the Demon. The game continues. The town often forgets to consider this before executing the Demon."
+    },
+    {
+      q: "You are the Storyteller. The Imp chooses to kill themselves tonight ('star pass'). There are two living Minions: a Poisoner and a Scarlet Woman. Who becomes the new Imp?",
+      scenario: null,
+      options: [
+        "The Poisoner — always the first listed Minion in the night order.",
+        "The Scarlet Woman — her ability supersedes.",
+        "You, the Storyteller, choose which Minion becomes the new Imp.",
+        "Neither — the Imp's self-kill ends the game with a good win."
+      ],
+      correct: 2,
+      explain: "When the Imp 'star passes' (kills themselves), the Storyteller chooses which living Minion becomes the new Imp. The Scarlet Woman's ability only triggers when the Demon dies and she is alive — she'd be a candidate, but not the automatic choice."
+    },
+    {
+      q: "You are the Investigator. You learned on Night 1: 'One of Player X or Player Y is the Poisoner.' Player X dies on Night 2. What should you do?",
+      scenario: null,
+      options: [
+        "Immediately accuse Player Y as the Poisoner — X was the Demon's kill, so Y must be the Minion.",
+        "Stay silent. The Demon may have killed their own Minion to throw suspicion off.",
+        "Reveal your information and let the town decide — but acknowledge that evil sometimes kills its own to muddy waters.",
+        "Conclude Player Y is innocent because Demons never kill Minions."
+      ],
+      correct: 2,
+      explain: "Demons absolutely do kill their own Minions sometimes — to clear suspicion off them. Player Y might be the Poisoner being protected, or Player X might have been the Poisoner being sacrificed. Sharing the info openly with that nuance lets the town act on it intelligently rather than naively."
+    },
+    {
+      q: "You are the Drunk, but you don't know it — you believe you are the Chef. On Night 1 you see '2 pairs of evil neighbours'. The next day, you confidently share this. What is true?",
+      scenario: null,
+      options: [
+        "Your info is correct — Drunks just sometimes get bad luck.",
+        "Your info is essentially random — the Storyteller can give Drunks any plausible answer.",
+        "There are definitely 2 pairs of evil neighbours; you're just bad at deduction.",
+        "You can never be the Drunk in Trouble Brewing."
+      ],
+      correct: 1,
+      explain: "The Drunk's information is whatever the Storyteller decides — usually a believable but false answer. You'll defend it sincerely, which is exactly what makes the Drunk dangerous: a confident, persuasive, honest good player spreading misinformation. The town cannot trust your number, even though you can."
+    },
+    {
+      q: "You are the Demon. Three good bluff characters were given to you on Night 1: Soldier, Librarian, Empath. The Empath is loudly claimed by another player. What should you bluff?",
+      scenario: null,
+      options: [
+        "Empath — challenge the other claimant.",
+        "Soldier — safest choice; no nightly info to manufacture.",
+        "Librarian — single-night info, low ongoing risk.",
+        "Either Soldier or Librarian — both avoid the conflict and are believable."
+      ],
+      correct: 3,
+      explain: "Both Soldier and Librarian are excellent. Soldier requires no fabricated information beyond 'I'm safe from the Demon'. Librarian only requires one piece of fake info from Night 1 (typically a Recluse 'might be an Outsider' bluff is gold). Empath would force you to fight a likely-real Empath — and the town will side with the early claimant. Pick the path of least resistance."
+    },
+    {
+      q: "Endgame: 3 players alive. The Mayor is in play and claimed. No one is executed today. What happens?",
+      scenario: null,
+      options: [
+        "The game continues — Mayor doesn't trigger at this player count.",
+        "If the Mayor is alive and good, good wins immediately.",
+        "Evil wins by default at 3 players.",
+        "The Storyteller decides the winner based on alignment counts."
+      ],
+      correct: 1,
+      explain: "The Mayor's win condition: if only 3 players are alive AND no execution occurs that day AND the Mayor is alive, good wins. Evil's defence is to ensure SOMEONE gets executed at 3 — even if that means evil executing one of their own. This is why claiming Mayor at 4-alive is so powerful: it forces an execution next day no matter what."
+    }
+  ];
+
+  // === SCENARIOS / BLUFFING ===
+  const SCENARIOS = [
+    {
+      stage: "Stage I — The Setup",
+      title: "Receiving Your Role",
+      body: `<p>You shuffle to your seat and pick up a small wooden token, face-down. You glance under it.</p>
+        <p><em>You are the Imp.</em></p>
+        <p>Your stomach drops. Or perhaps your stomach lifts — there is a particular pleasure to evil in this game. Either way: you cannot show it. Your face must hold steady through the entire opening.</p>
+        <p>The Storyteller wakes you that first night. You see your Minions: <em>the Poisoner and the Spy</em>. You're given your three bluffs: <em>Soldier, Empath, Librarian</em>. Memorise them. These three characters are NOT in this game — they are safe for you to claim.</p>
+        <p>Choose your bluff <em>before</em> the day starts. Decide what kind of player your bluff suggests, and become that person.</p>`
+    },
+    {
+      stage: "Stage II — The First Day",
+      title: "The Opening Conversation",
+      body: `<p>Dawn breaks. The Storyteller announces: nobody died last night (this is always true on Night 1). The town stirs to life.</p>
+        <p>Resist the urge to speak first. Evil players who speak first often over-explain. Instead, watch. Note who is loud, who is quiet, who is asking probing questions.</p>
+        <p>Eventually someone will ask: <em>"What's everyone got?"</em> When it is your turn, claim your bluff. Say it with mild boredom, the way a confident Townsfolk would.</p>
+        <p><em>"I'm the Soldier. So you can stop worrying about me dying to the Demon, I guess. Useful, but kind of dull."</em></p>
+        <p>The small dismissive comment is the trick. Real Townsfolk often downplay their roles — they don't want to be the Demon's target. Match that energy.</p>`
+    },
+    {
+      stage: "Stage III — The First Kill",
+      title: "Choosing Your Victim",
+      body: `<p>Night 2. The Storyteller wakes you, the Imp.</p>
+        <p>Who should you kill?</p>
+        <p>Bad choices: the loudest player (you'll be suspected of silencing them), a confirmed Townsfolk (you'll be wasting evil's most valuable resource), someone next to your Poisoner (clusters create patterns).</p>
+        <p>Good choices: <strong>information roles</strong>. The Empath. The Fortune Teller. The Undertaker. Killing these blinds the town. Even better — kill a player who has not yet revealed their role. The town will not know what they lost.</p>
+        <p>An advanced trick: <strong>kill a Minion</strong> to clear suspicion off them. If your Poisoner is being heavily suspected, killing them removes the heat — and the town often concludes "well, they must have been good then".</p>`
+    },
+    {
+      stage: "Stage IV — The Whisper",
+      title: "Holding the Lie Under Pressure",
+      body: `<p>Day 3. The Fortune Teller pulls you aside. You whisper at the edge of the room.</p>
+        <p><em>"I checked you last night. Got a yes."</em></p>
+        <p>Your heart should not show on your face. You have three options:</p>
+        <p><strong>Deny calmly.</strong> "Then your other check is the Demon, or you're poisoned. I'm the Soldier — I can't die to the Demon at night. Have I died? No." Use what you know about Soldier to defend your claim with logic.</p>
+        <p><strong>Counter-claim drunk.</strong> "There's a Drunk in play. You might be it. Have you got anything else weird in your information?" This plants doubt without overcommitting.</p>
+        <p><strong>Out them publicly</strong> — risky but sometimes correct. "The Fortune Teller just told me they got a yes on me. I'm the Soldier. Either they're poisoned, the herring is on me, or they're an evil bluff." This shifts the burden of proof onto them.</p>
+        <p>The lie that survives is the lie that has a consistent worldview behind it. Know your bluff role inside and out. Know what the Soldier would say, and say it.</p>`
+    },
+    {
+      stage: "Stage V — The Execution",
+      title: "Surviving the Vote",
+      body: `<p>You are nominated. The town is suspicious. Eight players will vote in a moment.</p>
+        <p>This is not the time to plead. Pleading reads as evil. Instead, give a <strong>short, factual defence</strong> and stop talking.</p>
+        <p><em>"I'm the Soldier. I have not died at night. The Fortune Teller's check on me is either a poisoned check or the red herring. If you execute me, you're spending the day's only execution on a Townsfolk. I'll wait."</em></p>
+        <p>Then stop. Do not embellish. Watch the hands go up.</p>
+        <p>If you are executed and were the Imp — the Scarlet Woman, if alive, becomes the new Imp. The game continues. If she is not alive, good wins. Either way: your death is not the end of evil's story. You may still vote once from beyond the grave. Use it well.</p>`
+    },
+    {
+      stage: "Stage VI — Reading the Other Side",
+      title: "Catching a Bluffer",
+      body: `<p>You are now on the good team — let us flip the lens.</p>
+        <p>How does one catch an evil bluff? Watch for these tells, drawn from countless hours of Clocktower:</p>
+        <ul>
+          <li><strong>Over-explanation.</strong> A real Soldier says "I'm Soldier." An evil Soldier says "I'm Soldier, so you can stop worrying about me, and actually that means the Demon would target someone else, which is interesting because..." — providing unsolicited corroboration.</li>
+          <li><strong>Whisper economy.</strong> Evil whispers more, in shorter bursts, and steers harder. They have coordination work to do. A player who whispers in pairs constantly with the same partner is suspicious.</li>
+          <li><strong>Late commitment.</strong> Real information-roles share their info on Day 1 or Day 2. A "Fortune Teller" who first speaks up on Day 3 — having heard the discourse — is suspect.</li>
+          <li><strong>Voting patterns.</strong> Evil tends to vote for known-good players and avoid voting for each other. Track who votes for whom across multiple days.</li>
+          <li><strong>Reluctance to be useful.</strong> Asked who they suspect, an evil player often hedges: "I dunno, lots of people seem weird." A good player commits to a read.</li>
+        </ul>
+        <p class="" style="font-family: 'IM Fell English', serif; font-style: italic; color: var(--gold); text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(184,146,58,0.3);">"The Demon does not snarl. The Demon shrugs."</p>`
+    }
+  ];
+
+  // === GLOSSARY ===
+  const GLOSSARY = [
+    { term: "Storyteller", def: "The neutral game-runner. Not a player. Conducts the night phases, delivers information, adjudicates rules. Sometimes called 'the ST'." },
+    { term: "Grimoire", def: "The physical board the Storyteller uses to track who is what. Contains every player's character token and reminder tokens. Player are not allowed to peek." },
+    { term: "Bluffs", def: "The three good characters NOT in play that the Demon learns on Night 1. The Demon's safe roles to claim." },
+    { term: "Bluffing", def: "Claiming to be a role you are not. Evil players bluff good roles. Good players sometimes bluff too — usually to draw the Demon's kill onto themselves." },
+    { term: "Drunk", def: "Specifically the Outsider whose information is wrong. More broadly, any player whose ability has been turned off — they are 'drunk' in mechanical terms even if it's poisoning that did it." },
+    { term: "Ping / Register", def: "When a character ability returns a positive result on a player. 'The Investigator pinged on Alice' means Alice was named by the Investigator's information." },
+    { term: "Red Herring", def: "The good player the Fortune Teller's ability falsely shows as a Demon. Chosen by the Storyteller at the start of the game. The herring does not know they are the herring." },
+    { term: "Star Pass", def: "When the Imp kills themselves at night, passing the Imp role to a chosen Minion. A defensive move to escape execution or Slayer shots." },
+    { term: "Nomination", def: "A formal accusation during the day phase. Any living player can nominate any other living player once per day for execution." },
+    { term: "Ghost Vote", def: "Dead players retain ONE vote for the rest of the game. They drop their voting token after using it. Used at endgame, these are decisive." },
+    { term: "Execution", def: "The day's vote-driven death. The nominee with the most votes (and at least half the living players' votes) dies. Maximum one per day. Sometimes the town chooses none." },
+    { term: "Dead vote / Voting token", def: "The physical marker a dead player still holds, showing they have one ghost vote remaining. Once used, the token is removed." },
+    { term: "Soft / Hard claim", def: "A soft claim is hinting at your role ('I have some info, but I'm not going to share yet'). A hard claim is stating it openly ('I'm the Fortune Teller, and I got X')." },
+    { term: "Confirmed", def: "A player whose role is verified by another mechanism — e.g. a Virgin who triggered, an Undertaker whose info matched a known execution, a Slayer who shot and killed." },
+    { term: "Townsquare", def: "The open public discussion. Distinct from private whispers and 1-on-1 conversations." },
+    { term: "Hand up / Hand down", def: "Used during voting. 'Hands up' = voting yes for execution." },
+    { term: "Misexecution", def: "Executing a good player. Each misexecution brings evil closer to victory." }
+  ];
+
+  // === RENDERING ===
+
+  function enterApp() {
+    document.getElementById('title-page').style.display = 'none';
+    document.getElementById('main-app').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    goPage('home');
+  }
+
+  function goPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      if (b.dataset.page === page) b.classList.add('active');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // skip elements that are real links (no data-page) — they navigate naturally
+      if (!btn.dataset.page) return;
+      goPage(btn.dataset.page);
+    });
+  });
+
+  // === GRIMOIRE RENDER ===
+  function renderGrimoire(filter = 'all') {
+    const grid = document.getElementById('grimoire-grid');
+    const chars = filter === 'all' ? CHARACTERS : CHARACTERS.filter(c => c.team === filter);
+    grid.innerHTML = chars.map((c, i) => {
+      const origIdx = CHARACTERS.indexOf(c);
+      return `
+        <div class="char-token ${c.team}" style="animation: fadeIn 0.6s ease ${i*0.04}s both;" data-idx="${origIdx}">
+          <div class="char-symbol">${c.symbol}</div>
+          <div class="char-name">${c.name}</div>
+        </div>
+      `;
+    }).join('');
+    document.querySelectorAll('.char-token').forEach(tok => {
+      tok.addEventListener('click', () => openCharacter(CHARACTERS[parseInt(tok.dataset.idx)]));
+    });
+  }
+
+  function openCharacter(c) {
+    const modal = document.getElementById('modal-content');
+    const teamLabel = { townsfolk: 'Townsfolk · Good', outsider: 'Outsider · Good', minion: 'Minion · Evil', demon: 'Demon · Evil' }[c.team];
+    modal.innerHTML = `
+      <div class="modal-token ${c.team}">
+        <div class="modal-symbol">${c.symbol}</div>
+      </div>
+      <div class="modal-name">${c.name}</div>
+      <div class="modal-team">${teamLabel}</div>
+      <div class="modal-ability">"${c.ability}"</div>
+      <div class="modal-section">
+        <div class="modal-section-title">How It Works</div>
+        <div class="modal-section-body">${c.tip}</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">On Bluffing</div>
+        <div class="modal-section-body">${c.bluffing}</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Why It Matters</div>
+        <div class="modal-section-body">${c.worth}</div>
+      </div>
+    `;
+    document.getElementById('modal-overlay').classList.add('active');
+  }
+
+  function closeModal(e) {
+    if (e && e.target.id !== 'modal-overlay' && !e.target.classList.contains('modal-close')) return;
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+  document.querySelector('.modal-close').addEventListener('click', () => closeModal());
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrimoire(btn.dataset.team);
+    });
+  });
+
+  // === NIGHT ORDER RENDER ===
+  function renderNight(which = 'first') {
+    const list = which === 'first' ? FIRST_NIGHT : OTHER_NIGHTS;
+    const el = document.getElementById('night-list');
+    el.innerHTML = list.map((step, i) => `
+      <li class="night-step" style="animation: fadeIn 0.5s ease ${i*0.08}s both;">
+        <div class="night-num">${i+1}</div>
+        <div class="night-info ${step.team}">
+          <div class="night-char-name">${step.char}</div>
+          <div class="night-action">${step.action}</div>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  document.querySelectorAll('.night-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.night-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderNight(btn.dataset.night);
+    });
+  });
+
+  // === QUIZ RENDER ===
+  let quizIndex = 0;
+  let quizScore = 0;
+
+  function renderQuiz() {
+    const cont = document.getElementById('quiz-container');
+    if (quizIndex >= QUIZ.length) {
+      const pct = Math.round((quizScore / QUIZ.length) * 100);
+      let msg;
+      if (pct === 100) msg = "Storyteller-grade. You see the strings behind the puppets.";
+      else if (pct >= 80) msg = "Sharp-eyed. Ravenswood Bluff would have you in their good graces.";
+      else if (pct >= 60) msg = "A capable apprentice. The bones of the craft are there.";
+      else if (pct >= 40) msg = "You walk the path. The Grimoire and Primer await another visit.";
+      else msg = "The night is dark. Return to the Primer, traveller, and try again.";
+      cont.innerHTML = `
+        <div class="quiz-result">
+          <div class="quiz-result-icon">${pct >= 60 ? '✦' : '☽'}</div>
+          <div class="quiz-result-score">${quizScore} / ${QUIZ.length}</div>
+          <div class="quiz-result-msg">"${msg}"</div>
+          <button class="ornate-btn" onclick="resetQuiz()">Retake the Trial</button>
+          <button class="ornate-btn" onclick="goPage('lessons')" style="margin-left: 1rem;">Return to the Primer</button>
+        </div>
+      `;
+      return;
+    }
+
+    const q = QUIZ[quizIndex];
+    cont.innerHTML = `
+      <div class="quiz-progress">
+        <span>Riddle ${quizIndex + 1} of ${QUIZ.length}</span>
+        <div class="quiz-bar"><div class="quiz-bar-fill" style="width: ${(quizIndex / QUIZ.length) * 100}%"></div></div>
+        <span>${quizScore} correct</span>
+      </div>
+      <div class="quiz-card">
+        ${q.scenario ? `<div class="quiz-scenario">${q.scenario}</div>` : ''}
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options" id="quiz-options">
+          ${q.options.map((opt, i) => `<button class="quiz-option" data-i="${i}">${opt}</button>`).join('')}
+        </div>
+        <div class="quiz-explanation" id="quiz-explanation">
+          <strong>The Storyteller Speaks</strong>
+          ${q.explain}
+        </div>
+        <div class="quiz-next" id="quiz-next" style="display:none;">
+          <button class="ornate-btn" onclick="nextQ()">${quizIndex === QUIZ.length - 1 ? 'See the Reckoning' : 'Next Riddle'}</button>
+        </div>
+      </div>
+    `;
+    document.querySelectorAll('.quiz-option').forEach(opt => {
+      opt.addEventListener('click', () => answerQ(parseInt(opt.dataset.i)));
+    });
+  }
+
+  function answerQ(i) {
+    const q = QUIZ[quizIndex];
+    const opts = document.querySelectorAll('.quiz-option');
+    opts.forEach((o, idx) => {
+      o.classList.add('revealed');
+      if (idx === q.correct) o.classList.add('correct');
+      else if (idx === i) o.classList.add('incorrect');
+    });
+    if (i === q.correct) quizScore++;
+    document.getElementById('quiz-explanation').classList.add('shown');
+    document.getElementById('quiz-next').style.display = 'flex';
+  }
+
+  function nextQ() {
+    quizIndex++;
+    renderQuiz();
+  }
+
+  function resetQuiz() {
+    quizIndex = 0;
+    quizScore = 0;
+    renderQuiz();
+  }
+
+  // === SCENARIOS RENDER ===
+  function renderScenarios() {
+    const cont = document.getElementById('scenarios-container');
+    cont.innerHTML = SCENARIOS.map((s, i) => `
+      <div class="scenario-card" style="margin-bottom: 1.5rem; animation: fadeIn 0.5s ease ${i*0.1}s both;">
+        <div class="scenario-stage">${s.stage}</div>
+        <div class="scenario-title">${s.title}</div>
+        <div class="scenario-body">${s.body}</div>
+      </div>
+    `).join('');
+  }
+
+  // === GLOSSARY RENDER ===
+  function renderGlossary() {
+    const cont = document.getElementById('glossary-container');
+    cont.innerHTML = `
+      <div class="lesson-card">
+        <div class="lesson-body">
+          ${GLOSSARY.map(g => `
+            <p style="border-bottom: 1px solid rgba(184,146,58,0.2); padding-bottom: 0.8rem; margin-bottom: 0.8rem;">
+              <strong style="font-family: 'Cinzel Decorative', serif; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-bright);">${g.term}</strong><br/>
+              <span style="font-family: 'Cormorant Garamond', serif; color: var(--parchment-light); line-height: 1.7;">${g.def}</span>
+            </p>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // === INIT ===
+  renderGrimoire();
+  renderNight();
+  renderQuiz();
+  renderScenarios();
+  renderGlossary();
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+
+</body>
+</html>
